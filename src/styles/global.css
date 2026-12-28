@@ -1,0 +1,40 @@
+/* Reset, accessibility and the few helpers every block shares. */
+*, *::before, *::after { box-sizing: border-box; }
+html { scrollbar-color: var(--color-rule) var(--color-bg); -webkit-text-size-adjust: 100%; scroll-behavior: smooth; font-synthesis: none; accent-color: var(--color-text); }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--color-bg); color: var(--color-text); font: 400 var(--text-body)/1.5 var(--font-body); }
+::selection { background: var(--color-text); color: var(--color-bg); }
+img, svg { display: block; max-width: 100%; height: auto; flex-shrink: 0; }
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3, h4 { font-family: var(--font-display); overflow-wrap: break-word; min-width: 0; }
+h2 { font-weight: 800; font-size: var(--text-h2); line-height: 1.02; letter-spacing: -.01em; text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+main:focus { outline: none; }
+[hidden] { display: none !important; }
+[id] { scroll-margin-top: var(--header-h); }
+
+.on-dark { --color-focus: var(--color-accent); --color-muted: var(--color-muted-on-dark); }
+.on-gold { --color-muted: var(--color-accent-ink); }
+.container { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
+.nowrap { white-space: nowrap; }
+/* A phrase of a heading moves to the next line as a whole. */
+.phrase { display: inline-block; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip-link { position: absolute; left: var(--space-16); top: -100px; z-index: var(--z-toast); padding: var(--space-12) var(--space-16); background: var(--color-text); color: var(--color-bg); }
+.skip-link:focus { top: var(--space-16); }
+
+/* A live phone number: display face, 44px target, underlined on hover, a 1px press. */
+.tel { display: inline-flex; align-items: center; min-height: var(--control); font: 600 var(--text-tel)/1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none; transition: transform var(--dur-control) var(--ease-out); }
+.tel--lg { font-weight: 800; font-size: var(--text-phone); line-height: 1.05; }
+@media (hover: hover) { .tel:hover { text-decoration: underline; text-decoration-thickness: 2px; } }
+.tel:active { transform: translateY(1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .tel:active { transform: none; }
+}

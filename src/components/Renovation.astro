@@ -1,0 +1,51 @@
+---
+import { Picture } from "astro:assets";
+import FutureLink from "./FutureLink.astro";
+import interior from "../assets/img/interior.jpg";
+import { phones, works } from "../data/home";
+---
+<section id="renovation" class="renovation" data-rec="R-009" aria-labelledby="renovation-title">
+  <figure class="room">
+    <Picture src={interior} alt="Вітальня з диваном, рейковою стіною та великим вікном, ілюстрація інтер’єру" widths={[480, 800, 1120, 1440]} sizes="(max-width: 900px) 100vw, max(50vw, 1000px)" formats={["avif", "webp"]} quality={58} loading="lazy" />
+    <figcaption>Ілюстрація інтер’єру</figcaption>
+  </figure>
+  <div class="text">
+    <h2 id="renovation-title">Квартири <span class="phrase">з готовим ремонтом</span></h2>
+    <p class="lead">Готові квартири в&nbsp;Івано-Франківську. У&nbsp;ремонт входить:</p>
+    <ul class="works">{works.map((w) => <li>{w}</li>)}</ul>
+    <p class="ask">Дізнатися про ремонт</p>
+    <ul class="phones">{phones.renovation.map((p, i) => <li><a class="tel tel--lg" href={`tel:${p.tel}`}>{p.text}</a>{i === 0 && <span class="or"> або</span>}</li>)}</ul>
+    <FutureLink>Наявні квартири з ремонтом</FutureLink>
+  </div>
+</section>
+
+<style>
+  .renovation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--color-surface); }
+  .room { position: relative; min-width: 0; }
+  .room :global(picture) { position: absolute; inset: 0; }
+  .room :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
+  .room figcaption { position: absolute; left: 0; bottom: 0; padding: var(--space-12) var(--space-20) var(--space-12) var(--space-24); background: var(--color-surface); font-size: var(--text-small); line-height: 1.35; }
+  .text { max-width: calc(var(--container) / 2 + var(--space-72)); padding: var(--space-72) var(--gutter) var(--space-56) var(--space-72); }
+  .lead { margin-top: var(--space-20); }
+  .works { margin-top: var(--space-16); font: 600 var(--text-works)/1.15 var(--font-display); }
+  .works li { padding-block: var(--space-4); }
+  .ask { margin-top: var(--space-40); font-weight: 600; }
+  .phones { margin-block: var(--space-4) var(--space-16); }
+  .phones .tel { min-height: 52px; }
+  .or { margin-left: var(--space-12); }
+  @media (max-width: 1100px) { .text { padding: var(--space-72) var(--gutter) var(--space-56) var(--space-48); } }
+  @media (max-width: 900px) {
+    .renovation { grid-template-columns: minmax(0, 1fr); }
+    .room { aspect-ratio: 2 / 1; }
+    .text { max-width: none; padding: var(--space-56) var(--gutter); }
+    .works { columns: 2; column-gap: var(--space-40); }
+    .works li { padding-block: var(--space-8); break-inside: avoid; }
+    .phones { display: flex; flex-wrap: wrap; column-gap: var(--space-12); }
+  }
+  @media (max-width: 700px) {
+    .room { aspect-ratio: 3 / 2; }
+    .room figcaption { padding-left: var(--gutter); }
+    .works { columns: 1; }
+    .phones { display: block; }
+  }
+</style>

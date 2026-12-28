@@ -1,0 +1,180 @@
+---
+import { Picture } from "astro:assets";
+import { houses, defaultHouse, type House } from "../data/home";
+const first = houses.find((h) => h.id === defaultHouse)!;
+const address = (h: House) => `${h.street}, ${h.number}, ${h.city}`;
+const picture = (h: House) => ({
+  src: h.image, alt: `${h.name}, ${address(h)}, візуалізація`, formats: ["avif", "webp"] as const, quality: 42,
+  widths: [570, 700, 820, 1100, 1400, h.image.width].filter((w, i, a) => w <= h.image.width && a.indexOf(w) === i),
+  sizes: "(max-width: 700px) max(430px, 100vw), (max-width: 1100px) 1100px, max(1100px, 64vw)",
+});
+---
+<section id="hero" class="hero" data-rec="R-001,R-002,R-102">
+  <div class="container">
+    <h1 class="h1" data-rec="R-101">
+      <span class="h1__lead">Квартири від забудовника «Франківський Дім»</span>
+      <span class="h1__cities"><span class="line">в Івано-Франківську,</span> <span class="line">Ужгороді</span> <span class="line">та Трускавці</span></span>
+    </h1>
+    <div class="action">
+      <a class="btn" href="#projects" data-rec="R-002">Дивитися всі проєкти</a>
+      <p>На ринку з 2012 року. Оберіть номер будинку, щоб побачити комплекс.</p>
+    </div>
+  </div>
+  <div class="scene" data-scene>
+    <div class="index on-gold" role="group" aria-label="Будинки за адресами">
+      {houses.map((h) => (
+        <button class="house" type="button" disabled aria-pressed={h.id === defaultHouse ? "true" : "false"}
+          data-house={h.id} data-address={address(h)} data-name={h.name}>
+          <span class="house__no">{h.number}</span>{" "}
+          <span class="house__place"><span class="house__street">{h.street}</span>{" "}<span class="house__city">{h.city}</span></span>
+        </button>
+      ))}
+    </div>
+    <figure class="view">
+      <div class="view__stack" data-stack data-rec="R-105,R-201">
+        <div class="view__layer" data-layer={first.id}><Picture {...picture(first)} loading="eager" decoding="sync" fetchpriority="high" /></div>
+        {houses.filter((h) => h !== first).map((h) => (
+          <template data-house-image={h.id}><div class="view__layer" data-layer={h.id}><Picture {...picture(h)} /></div></template>
+        ))}
+      </div>
+      <figcaption class="view__caption">
+        <p class="view__text" aria-live="polite" aria-atomic="true">
+          <span class="view__address" data-caption-address>{address(first)}</span>
+          <span><span data-caption-name>{first.name}</span>, візуалізація</span>
+        </p>
+        <a class="view__link" href={`#project-${first.id}`} data-caption-link>Ціна й телефон</a>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero { container-type: inline-size; }
+  .h1 { padding-top: var(--space-20); font-weight: 800; line-height: 1; }
+  .h1__lead { display: block; font-size: var(--text-h1-lead); font-weight: 600; line-height: 1.15; }
+  .h1__cities { display: block; font-size: var(--text-h1); letter-spacing: -.01em; }
+  .line { white-space: nowrap; }
+  .action { display: flex; align-items: center; gap: var(--space-24); margin-block: var(--space-20) var(--space-24); }
+  .btn { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-height: var(--control-lg); padding: 0 var(--space-28); border-radius: var(--radius); background: var(--color-text); color: var(--color-bg); font-weight: 600; line-height: 1; white-space: nowrap; text-decoration: none; transition: background-color var(--dur-control) var(--ease-out), transform var(--dur-control) var(--ease-out); }
+  .btn:active { transform: translateY(1px); }
+
+  .scene { --edge: max(var(--gutter), calc((100cqw - var(--container)) / 2)); display: grid; grid-template-columns: calc(var(--edge) + clamp(400px, 31.7vw, 456px)) minmax(0, 1fr); height: clamp(460px, calc(100svh - 300px), 660px); }
+  .index { display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); background: var(--color-accent); color: var(--color-accent-ink); }
+  .house { display: grid; grid-template-columns: clamp(148px, 12.2vw, 176px) minmax(0, 1fr); align-items: center; padding-left: var(--edge); text-align: left; line-height: 1.25; }
+  .house:disabled { cursor: default; color: inherit; }
+  .house__no { font: 800 var(--text-house)/.8 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; transition: transform var(--dur-control) var(--ease-out); }
+  .house__street { display: block; font-size: var(--text-street); font-weight: 600; text-underline-offset: .18em; }
+  .house__city { display: block; }
+  .house[aria-pressed="true"] { background: var(--color-text); color: var(--color-accent); }
+  .house:focus-visible { outline-offset: -6px; }
+  .house[aria-pressed="true"]:focus-visible { outline-color: var(--color-accent); }
+  .house:not(:disabled):active .house__no { transform: translateX(4px); }
+
+  .view { position: relative; min-width: 0; }
+  .view__stack { isolation: isolate; position: absolute; inset: 0; overflow: hidden; background: var(--color-line); }
+  .view__layer { position: absolute; inset: 0; }
+  .view :global(picture), .view :global(img) { display: block; width: 100%; height: 100%; }
+  .view :global(img) { object-fit: cover; object-position: 45% 45%; }
+  .view__caption { position: absolute; left: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-24); max-width: 100%; padding: var(--space-4) var(--space-20) var(--space-4) var(--space-24); background: var(--color-bg); font-size: var(--text-small); line-height: 1.35; }
+  .view__text { padding-block: var(--space-8); }
+  .view__link { display: inline-flex; align-items: center; min-height: var(--control); font-weight: 600; white-space: nowrap; }
+  .view__link:active { text-decoration-thickness: 3px; }
+  .view__address { display: none; }
+
+  @media (hover: hover) {
+    .view__link:hover { text-decoration-thickness: 2px; }
+    .btn:hover { background: var(--color-text-hover); }
+    .house:not(:disabled, [aria-pressed="true"]):hover .house__street { text-decoration: underline; text-decoration-thickness: 2px; }
+  }
+
+  @media (max-width: 1100px) {
+    .scene { grid-template-columns: 320px minmax(0, 1fr); height: clamp(560px, calc(100svh - 380px), 640px); }
+    .house { grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--space-8); }
+    .house__street { display: inline; font-size: 17px; }
+    .house__city { display: none; }
+    .line:first-child { display: block; }
+  }
+
+  /* Here the link drops under the caption: keep the two lines together. */
+  @media (max-width: 860px) { .view__text { padding-bottom: 0; } }
+
+  @media (max-width: 700px) {
+    .h1 { padding-top: var(--space-12); }
+    .h1__cities { max-width: none; margin-top: var(--space-8); }
+    .line { display: block; }
+    .action { flex-direction: column; align-items: stretch; gap: var(--space-12); margin-block: var(--space-16) var(--space-20); }
+    .action p { order: -1; }
+    .scene { display: block; height: auto; }
+    .index { grid-template: 84px / repeat(5, minmax(0, 1fr)); }
+    .house { display: flex; align-items: center; justify-content: center; padding: 0; }
+    /* Only the number is drawn; the street and city stay in the button's name. */
+    .house__place { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .house__city { display: inline; }
+    .view__stack { position: relative; inset: auto; height: clamp(220px, 32svh, 320px); }
+    .view__caption { position: static; display: block; padding: var(--space-8) var(--gutter) 0; }
+    .view__text { padding: 0; }
+    .view__text > span { display: block; }
+    /* The 44px target reaches up into the caption, so the link itself stays on the first screen. */
+    .view__link { margin-top: calc(-1 * var(--space-8)); }
+    .view__address { display: block; font-weight: 600; }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn:active, .house:not(:disabled):active .house__no { transform: none; } }
+</style>
+
+<script>
+  // House index: pick a number, its render opens from the ground up.
+  const scene = document.querySelector<HTMLElement>("[data-scene]")!;
+  const stack = scene.querySelector<HTMLElement>("[data-stack]")!;
+  const buttons = [...scene.querySelectorAll<HTMLButtonElement>("[data-house]")];
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let current = buttons.find((b) => b.getAttribute("aria-pressed") === "true")!.dataset.house!;
+  // The build may shorten "500ms" to ".5s".
+  const ms = (v: string) => (parseFloat(v) || 0) * (v.trim().endsWith("ms") ? 1 : 1000);
+  const link = scene.querySelector<HTMLAnchorElement>("[data-caption-link]")!;
+  // The row may be filtered out: bring all cities back before the jump.
+  link.addEventListener("click", () => {
+    if (document.querySelector(link.hash)?.closest("[hidden]")) document.querySelector<HTMLButtonElement>('[data-filter] [data-city=""]')!.click();
+  });
+  let ticket = 0;
+  let level = 0;
+
+  // The other four renders are fetched on the first sign of interest, not with the page.
+  const loadOthers = () => {
+    stack.querySelectorAll<HTMLTemplateElement>("template").forEach((t) => {
+      const layer = t.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      layer.querySelector("img")!.loading = "eager";
+      layer.hidden = true;
+      t.replaceWith(layer);
+    });
+  };
+  const index = buttons[0]!.parentElement!;
+  for (const type of ["pointerenter", "focusin", "touchstart"]) index.addEventListener(type, loadOthers, { once: true, passive: true });
+
+  const show = async (button: HTMLButtonElement) => {
+    const id = button.dataset.house!;
+    if (id === current) return;
+    current = id;
+    const mine = ++ticket;
+    loadOthers();
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    const layers = [...stack.querySelectorAll<HTMLElement>("[data-layer]")];
+    const next = layers.find((l) => l.dataset.layer === id)!;
+    await next.querySelector("img")!.decode().catch(() => undefined);
+    if (mine !== ticket) return;
+    // The caption changes together with the picture, so the two never disagree.
+    scene.querySelector("[data-caption-address]")!.textContent = button.dataset.address!;
+    scene.querySelector("[data-caption-name]")!.textContent = button.dataset.name!;
+    link.hash = `project-${id}`;
+    next.style.zIndex = String(++level);
+    next.hidden = false;
+    if (!reduce.matches) {
+      const css = getComputedStyle(scene);
+      await next.animate([{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0 0 0 0)" }], {
+        duration: ms(css.getPropertyValue("--dur-house")),
+        easing: css.getPropertyValue("--ease-out").trim() || "ease-out",
+      }).finished;
+    }
+    if (mine === ticket) layers.forEach((l) => { l.hidden = l !== next; });
+  };
+  buttons.forEach((b) => { b.disabled = false; b.addEventListener("click", () => void show(b)); });
+</script>

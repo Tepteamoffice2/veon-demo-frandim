@@ -1,0 +1,22 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Projects from "../components/Projects.astro";
+import Progress from "../components/Progress.astro";
+import Trust from "../components/Trust.astro";
+import Renovation from "../components/Renovation.astro";
+import Contacts from "../components/Contacts.astro";
+import Footer from "../components/Footer.astro";
+import { jsonLd, site } from "../data/home";
+---
+<Base lang="uk" title={site.title} description={site.description} siteName={site.name} jsonLd={jsonLd}>
+  <Header slot="header" />
+  <Hero />
+  <Projects />
+  <Progress />
+  <Trust />
+  <Renovation />
+  <Contacts />
+  <Footer slot="footer" />
+</Base>

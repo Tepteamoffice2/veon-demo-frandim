@@ -1,0 +1,57 @@
+---
+import { Picture } from "astro:assets";
+import FutureLink from "./FutureLink.astro";
+import team from "../assets/img/team.jpg";
+import { trust } from "../data/home";
+---
+<section id="trust" class="trust" data-rec="R-006,R-008" aria-labelledby="trust-title">
+  <div class="container">
+    <div class="cols">
+      <div>
+        <h2 id="trust-title"><span class="total">{trust.total}</span> <span class="total__label">{trust.totalLabel}</span></h2>
+        <ul class="figures">{trust.figures.map((f) => <li><b>{f.value}</b> <span>{f.label}</span></li>)}</ul>
+      </div>
+      <div class="done-box">
+        <p class="done__lead" id="done">Введені в експлуатацію:</p>
+        <ul class="done" aria-labelledby="done">{trust.done.map((d) => <li class:list={{ nowrap: !d.startsWith("Діброва") }}>{d}</li>)}</ul>
+      </div>
+      <figure>
+        <Picture src={team} alt="Команда «Франківського Дому» у дворі, групове фото" widths={[400, 720, 1024]} sizes="(max-width: 900px) 100vw, 510px" formats={["avif", "webp"]} quality={58} loading="lazy" />
+        <figcaption>Команда «Франківського Дому»</figcaption>
+      </figure>
+    </div>
+    <div class="docs">
+      <p>На сторінці ЖК «Сота» опубліковано витяги з&nbsp;реєстрів і&nbsp;документи на будівництво.</p>
+      <FutureLink>Документи</FutureLink>
+    </div>
+  </div>
+</section>
+
+<style>
+  .trust { padding-block: var(--gap-section); scroll-margin-top: var(--space-16); }
+  .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-56) var(--space-72); align-items: start; }
+  .total { display: block; margin-bottom: var(--space-12); font-size: var(--text-total); line-height: .8; letter-spacing: -.02em; }
+  .total__label { display: block; }
+  .figures { display: flex; gap: var(--space-56); margin-top: var(--space-48); }
+  .figures b { display: block; margin-bottom: var(--space-12); font: 800 var(--text-count)/.85 var(--font-display); font-variant-numeric: tabular-nums; }
+  .figures span { display: block; max-width: 8em; line-height: 1.35; }
+  /* The finished houses run under both the figures and the photo. */
+  @media (min-width: 901px) { .cols > * { grid-row: 1; } .cols > .done-box { grid-column: 1 / -1; grid-row: 2; } }
+  .done { text-wrap: balance; margin-top: var(--space-8); font: 600 var(--text-list)/1.12 var(--font-display); }
+  .done li { display: inline; }
+  .done li:not(:last-child)::after { content: ", "; white-space: normal; }
+  .cols :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  figcaption { margin-top: var(--space-8); font-size: var(--text-small); line-height: 1.35; color: var(--color-muted); }
+  .docs { display: flex; align-items: center; gap: var(--space-24); margin-top: var(--space-56); }
+  .docs :global(.future__note) { left: auto; right: 0; }
+  @media (max-width: 1100px) { .cols { gap: var(--space-48) var(--space-40); } .figures { gap: var(--space-32); } }
+  @media (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 700px) {
+    .trust { scroll-margin-top: var(--space-32); }
+    .figures { justify-content: space-between; gap: var(--space-12); margin-top: var(--space-40); }
+    .figures span { max-width: 7em; font-size: var(--text-small); }
+    .cols { gap: var(--space-40); }
+    .docs :global(.future__note) { left: 0; right: auto; }
+    .docs { flex-direction: column; align-items: flex-start; gap: var(--space-8); margin-top: var(--space-40); }
+  }
+</style>

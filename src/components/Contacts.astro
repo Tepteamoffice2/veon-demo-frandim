@@ -1,0 +1,61 @@
+---
+import { mapUrl, offices, site, socials } from "../data/home";
+---
+<section id="contacts" class="contacts on-gold" data-rec="R-004,R-103" aria-labelledby="contacts-title">
+  <div class="container">
+    <h2 id="contacts-title">Подзвоніть у&nbsp;відділ свого комплексу</h2>
+    <div class="cities">
+      {offices.map((c) => (
+        <div class="city">
+          <h3>{c.city}</h3>
+          <ul class="offices">
+            {c.items.map((o) => (
+              <li>
+                <a class="tel tel--lg" href={`tel:${o.phone.tel}`}>{o.phone.text}</a>
+                {o.name && <p class="name">{o.name}</p>}
+                {o.address && <p>{o.place}: <a class="map" href={mapUrl(c.city, o.address)} rel="noopener" aria-label={`Показати на карті: ${o.address}, ${c.city}`}>{o.address}</a></p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <div class="online">
+      <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+      <ul class="socials">{socials.map((s) => <li><a href={s.url} rel="noopener">{s.name}</a></li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contacts { padding-block: var(--gap-band); background: var(--color-accent); color: var(--color-accent-ink); }
+  .cities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-48); margin-top: var(--space-56); }
+  h3 { margin-bottom: var(--space-12); font-weight: 600; font-size: var(--text-title); line-height: 1; }
+  .offices { display: grid; gap: var(--space-28); }
+  .offices p { line-height: 1.4; }
+  .tel--lg { margin-left: -.02em; font-size: min(var(--text-phone), 3.55vw); }
+  .name { font-weight: 600; }
+  .map { padding-block: var(--space-12); white-space: nowrap; }
+  /* Same height for the first office of every city keeps the second numbers on one line. */
+  .offices li { min-height: 96px; }
+  @media (min-width: 1101px) and (max-width: 1300px) { .offices li { min-height: 124px; } }
+  .online { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16) var(--space-48); margin-top: var(--space-56); }
+  .mail { display: inline-flex; align-items: center; min-height: var(--control); font: 600 28px/1 var(--font-display); }
+  .socials { display: flex; gap: var(--space-32); }
+  .socials a { display: inline-flex; align-items: center; min-height: var(--control); }
+  .map:active, .mail:active, .socials a:active { text-decoration-thickness: 3px; }
+  @media (hover: hover) { .map:hover, .mail:hover, .socials a:hover { text-decoration-thickness: 2px; } }
+  @media (max-width: 1100px) {
+    .cities { grid-template-columns: minmax(0, 1fr); gap: var(--space-40); }
+    .offices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-28) var(--space-48); }
+    .tel--lg { font-size: var(--text-phone); }
+  }
+  @media (max-width: 700px) {
+    .cities { gap: var(--space-48); margin-top: var(--space-40); }
+    .offices { grid-template-columns: minmax(0, 1fr); }
+    .offices li { min-height: 0; }
+    .online { display: block; }
+    .socials { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-16); margin-top: var(--space-12); }
+    .socials a { width: 100%; }
+  }
+</style>

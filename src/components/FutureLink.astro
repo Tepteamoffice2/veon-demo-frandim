@@ -1,0 +1,28 @@
+---
+// A page that is not built yet: an inactive item with a short note, never a link.
+// The note shows on focus at once, on hover after a pause, on tap for two seconds.
+import { FUTURE_NOTE } from "../data/home";
+interface Props { note?: string; class?: string; }
+const { note = FUTURE_NOTE, class: cls } = Astro.props;
+---
+<span class:list={["future", cls]} role="link" aria-disabled="true" tabindex="0" data-future><span class="future__text"><slot /></span><span class="visually-hidden">({note})</span><span class="future__note" aria-hidden="true">{note}</span></span>
+
+<style>
+  .future { position: relative; display: inline-flex; align-items: center; min-height: var(--control); font: 400 var(--text-small)/1.35 var(--font-body); font-size: 16px; color: var(--color-muted); cursor: default; }
+  .future__text { border-bottom: 1px dashed currentColor; }
+  .future__note { position: absolute; left: 0; bottom: calc(100% - var(--space-4)); z-index: var(--z-tooltip); padding: var(--space-8) var(--space-12); border-radius: var(--radius); background: var(--color-text); color: var(--color-bg); font-size: var(--text-caption); line-height: 1.2; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity var(--dur-control) var(--ease-out); }
+  .on-dark .future__note { background: var(--color-bg); color: var(--color-text); }
+  @media (hover: hover) { .future:hover .future__note { opacity: 1; transition-delay: 800ms; } }
+  .future:focus-visible .future__note, .future.is-tapped .future__note { opacity: 1; transition-delay: 0ms; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-future]").forEach((el) => {
+    let timer = 0;
+    el.addEventListener("click", () => {
+      el.classList.add("is-tapped");
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => el.classList.remove("is-tapped"), 2000);
+    });
+  });
+</script>
